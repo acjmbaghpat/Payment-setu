@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>चालान आदेश प्रोफार्मा</title>
+<style>
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:'Noto Sans Devanagari','Noto Sans',Arial,sans-serif;background:#d9dde3;color:#111;display:flex;gap:14px;padding:12px;align-items:flex-start;flex-wrap:wrap}
+#f{flex:0 1 300px;background:#fff;padding:12px;border-radius:8px;font-size:13px;position:sticky;top:12px;max-height:96vh;overflow:auto}
+#f h4{margin:10px 0 4px;color:#1f3b6e}label{display:block;margin-top:5px}input{width:100%;padding:6px;font:inherit;font-size:15px;border:1px solid #aab;border-radius:4px}
+.btn{margin:10px 6px 0 0;padding:9px 12px;font:inherit;border:0;border-radius:5px;background:#1f3b6e;color:#fff;cursor:pointer}.btn.g{background:#666}
+#pg{width:210mm;min-height:297mm;background:#fff;padding:9mm 9mm 6mm;font-size:12.5px}
+.frame{border:1.5px solid #1f3b6e;border-radius:12px;padding:6mm 7mm;min-height:281mm;display:flex;flex-direction:column}
+.top{display:grid;grid-template-columns:30mm 1fr 30mm;align-items:start}
+.cnr{color:#1f3b6e;font-weight:700;font-size:11.5px}
+.qr{width:22mm;height:22mm;border:1px dashed #889;display:flex;align-items:center;justify-content:center;font-size:9px;color:#888;cursor:pointer;margin-top:3px;background:#fff center/contain no-repeat;text-align:center}
+.qr.has{border:0;color:transparent}
+.ct{text-align:center}.ct .a{font-size:21px;letter-spacing:.5px}.ct .b{font-size:15px;margin-top:2px}.orn{color:#1f3b6e;font-size:11px;margin:4px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin:10px 0 8px}.row2 b{font-weight:700}
+.box{border:1px solid #9aa;border-radius:8px;padding:2mm 4mm}.box table{width:100%;border-collapse:collapse}.box td{padding:4px 0;vertical-align:top}.box td:first-child{width:7mm}.box td:nth-child(2){width:62mm;font-weight:700}
+.aad{text-align:center;color:#1f3b6e;font-size:19px;font-weight:700;margin-top:10px}
+.ord{text-align:center;line-height:1.9;margin:8px 4mm}.ord .amt{font-weight:700;font-size:14px}
+.sig{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #ccd;padding-bottom:3px;margin-top:6px}.sig .r{text-align:right;font-weight:700;font-size:11px}
+.lower{display:grid;grid-template-columns:1fr 46mm;gap:5mm;margin-top:5mm}
+.card{border:1px solid #1f3b6e;border-radius:6px;overflow:hidden}.card h5{margin:0;background:#1f3b6e;color:#fff;padding:7px 9px;font-size:12px;letter-spacing:.3px}
+.card table{width:100%;border-collapse:collapse;margin:4px 0}.card td{padding:5px 9px;border-bottom:1px solid #e3e6ea;vertical-align:top}.card td:first-child{width:38mm}.card td:nth-child(2){width:5mm}
+.card tr:last-child td{border:0}.bl{color:#1f3b6e;font-weight:700}.tot{color:#c62828;font-weight:700;font-size:17px}
+.st{background:#f6c344;padding:0 4px;font-weight:700}
+.pay{border:1px solid #1f3b6e;border-radius:6px;text-align:center;overflow:hidden;align-self:start}.pay h5{margin:0;background:#1f3b6e;color:#fff;padding:7px;font-size:12px}
+.pay .qr{width:36mm;height:36mm;margin:5mm auto 2mm}.pay .oid{border:1.5px dashed #1f3b6e;border-radius:5px;margin:3mm;padding:4px;font-size:10px;font-weight:700}.pay .oid div{color:#1f3b6e;font-size:12px}
+.ins{margin-top:auto;border:1px solid #9aa;border-radius:8px;padding:3mm 4mm;font-size:10.5px;line-height:1.6}.ins b{color:#1f3b6e}
+@media print{@page{size:A4;margin:0}body{display:block;background:#fff;padding:0}#f{display:none}#pg{width:auto}.qr:not(.has){border-color:#bbb;color:#bbb}}
+@media(max-width:900px){#f{position:static;flex:1 1 100%}#pg{transform-origin:top left}}
+</style></head><body>
+<form id="f" autocomplete="off">
+<h4>चालान विवरण (रोज़ बदलेगा)</h4>
+<label>वाहन संख्या<input id="veh" style="text-transform:uppercase"></label>
+<label>अभियुक्त का नाम<input id="name" style="text-transform:uppercase"></label>
+<label>अपराध/चालान दिनांक<input id="cdate" type="date"></label>
+<label>अर्थदण्ड ₹<input id="amt" type="number" min="0"></label>
+<label>धारा (MV Act -)<input id="sec" placeholder="194D"></label>
+<label>चालान संख्या<input id="challan" style="text-transform:uppercase"></label>
+<label>वाद संख्या<input id="cno" placeholder="11107"></label>
+<label>वर्ष<input id="cyr"></label>
+<label>CNR<input id="cnr" style="text-transform:uppercase"></label>
+<label>अभियुक्त का पता (optional)<input id="addr"></label>
+<label>फ़ोन (optional)<input id="ph"></label>
+<label>Order ID (optional)<input id="oid"></label>
+<label>Remarks<input id="rem"></label>
+<h4>Fixed (ek baar, save ho jayega)</h4>
+<label>न्यायालय heading<input id="court" data-k value="ACJM, BAGHPAT"></label>
+<label>अधिकारी का नाम<input id="judge" data-k value="SRI AVADHESH KUMAR ACJM"></label>
+<label>नीचे स्थान<input id="place" data-k value="बागपत"></label>
+<label>राज्य/ज़िला<input id="dist" data-k value="Baghpat"></label>
+<label>Court Number<input id="crt" data-k value="11"></label>
+<label>वाद प्रकार<input id="ctype" data-k value="Warrant or Summons Criminal Case"></label>
+<label>अदा न करने पर कारावास<input id="jail" data-k value="1 दिन"></label>
+<label>Status<input id="stat" data-k value="Pending"></label>
+<label>आदेश दिनांक<input id="odate" type="date"></label>
+<p style="color:#555">QR boxes par click karke portal wali QR image laga sakte hain (optional).</p>
+<button class="btn">Print (Enter)</button><button type="button" class="btn g" id="nx">अगला चालान</button>
+<input type="file" id="fi" accept="image/*" hidden>
+</form>
+
+<div id="pg"><div class="frame">
+<div class="top"><div><div class="cnr" data-v="cnr"></div><div class="qr" data-q="q1">CNR QR<br>(optional)</div></div>
+<div class="ct"><div class="a">IN THE COURT OF <span data-v="court"></span></div><div class="b" data-v="judge"></div><div class="orn">───── ❖ ─────</div></div><div></div></div>
+<div class="row2">
+<div><b>मुकदमा नंबर :</b> <span data-v="ctype"></span> / <span data-v="cno"></span> / <span data-v="cyr"></span></div><div><b>बनाम :</b> <span data-v="name"></span></div>
+<div><b>राज्य :</b> <span data-v="dist"></span></div><div><b>धारा :</b> MOTOR VEHICLES ACT</div></div>
+<div class="box"><table>
+<tr><td>1</td><td>अपराध किये जाने का दिनांक :</td><td data-v="cdate"></td></tr>
+<tr><td>2</td><td>अभियुक्त का विवरण (पते सहित) :</td><td><span data-v="name"></span><span id="adr"></span></td></tr></table></div>
+<div class="aad">आदेश</div><div class="orn" style="text-align:center">───── ❖ ─────</div>
+<p class="ord">अभियुक्त <span data-v="name"></span> ने अपराध स्वीकार किया। उसे धारा <b>MOTOR VEHICLES ACT-<span data-v="sec"></span></b> के अधीन अर्थदण्ड <span class="amt">₹<span data-v="amtd"></span></span> आरोपित किया जाता है। अर्थदण्ड न अदा करने पर उसे <span data-v="jail"></span> का कारावास का दण्ड भोगना होगा।</p>
+<div class="sig"><div><b>दिनांक :</b> <span data-v="odate"></span></div><div class="r"><span data-v="judge"></span><br><span data-v="place" style="font-weight:400"></span></div></div>
+<div class="lower"><div>
+<div class="card"><h5>CASE &amp; VEHICLE DETAILS</h5><table>
+<tr><td>CNR</td><td>:</td><td class="bl" data-v="cnr"></td></tr>
+<tr><td>Vehicle Number</td><td>:</td><td class="bl" data-v="veh"></td></tr>
+<tr><td>Challan Number</td><td>:</td><td data-v="challan"></td></tr>
+<tr><td>Case Number</td><td>:</td><td><span data-v="ctype"></span>/<span data-v="cno"></span>/<span data-v="cyr"></span></td></tr>
+<tr><td>Judge Details</td><td>:</td><td data-v="judge"></td></tr>
+<tr><td>Court Number</td><td>:</td><td data-v="crt"></td></tr></table></div>
+<div class="card" style="margin-top:4mm"><h5>RESPONDENT &amp; ORDER DETAILS</h5><table>
+<tr><td>Respondant Name</td><td>:</td><td data-v="name"></td></tr>
+<tr><td>Phone Number</td><td>:</td><td data-v="ph"></td></tr>
+<tr><td>Order Date</td><td>:</td><td data-v="odate"></td></tr>
+<tr><td>Remarks</td><td>:</td><td data-v="rem"></td></tr>
+<tr><td>Current Status</td><td>:</td><td><span class="st" data-v="stat"></span></td></tr>
+<tr><td><b>Total Amount</b></td><td>:</td><td class="tot">₹ <span data-v="amtt"></span></td></tr></table></div>
+</div>
+<div class="pay"><h5>FOR PAYMENT OF FINE<br>USE ONLY</h5><div class="qr" data-q="q2">Payment QR<br>(portal se lagayein)</div><b style="font-size:11px">Scan QR Code to Make Payment</b><div class="oid">ORDER ID<div data-v="oid"></div></div></div>
+</div>
+<div class="ins"><b>● महत्वपूर्ण निर्देश / IMPORTANT INSTRUCTIONS</b><br>
+1. अधिरोपित अर्थदण्ड को स्वीकार करने हेतु ऊपर दिए गए क्यूआर कोड को स्कैन करके अर्थदण्ड का भुगतान करें।<br>
+2. भुगतान करने से पूर्व सभी विवरणों को ध्यानपूर्वक जाँच लें।<br>
+3. किसी प्रकार की असुविधा या सहायता के लिए सम्बंधित न्यायालय से सम्पर्क करें।</div>
+</div></div>
+<script>{
+const $=i=>document.getElementById(i),S=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}},G=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+$('odate').value=today();$('cyr').value=new Date().getFullYear();
+document.querySelectorAll('[data-k]').forEach(e=>{const v=G('co_'+e.id);if(v!==null)e.value=v});
+const dmy=v=>v?v.split('-').reverse().join(v.length?'/':''):'';
+function val(k){
+ if(k=='amtd'||k=='amtt'){const a=$('amt').value;if(!a)return'';const n=Number(a).toLocaleString('en-IN',{minimumFractionDigits:2});return k=='amtd'?Number(a).toFixed(2):n}
+ const e=$(k);let v=e.value.trim();if(e.type=='date')v=k=='cdate'?v.split('-').reverse().join('-'):dmy(v);
+ if(['veh','name','challan','cnr'].includes(k))v=v.toUpperCase();return v}
+function show(){document.querySelectorAll('[data-v]').forEach(s=>{s.textContent=val(s.dataset.v)});$('adr').textContent=$('addr').value.trim()?', '+$('addr').value.trim():''}
+$('f').oninput=e=>{if(e.target.hasAttribute('data-k'))S('co_'+e.target.id,e.target.value);show()};
+$('f').onsubmit=e=>{e.preventDefault();show();window.print()};
+let tgt=null;document.querySelectorAll('.qr').forEach(q=>q.onclick=()=>{tgt=q;$('fi').value='';$('fi').click()});
+$('fi').onchange=()=>{const f=$('fi').files[0];if(!f||!tgt)return;const r=new FileReader();r.onload=()=>{tgt.style.backgroundImage='url("'+r.result+'")';tgt.classList.add('has')};r.readAsDataURL(f)};
+$('nx').onclick=()=>{['veh','name','cdate','amt','sec','challan','cno','cnr','addr','ph','oid','rem'].forEach(i=>$(i).value='');document.querySelectorAll('.qr').forEach(q=>{q.style.backgroundImage='';q.classList.remove('has')});show();$('veh').focus()};
+show();$('veh').focus();
+}</script></body></html>
