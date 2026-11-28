@@ -4,6 +4,7 @@
 body{margin:0;font-family:'Noto Sans Devanagari','Noto Sans',Arial,sans-serif;background:#d9dde3;color:#111;display:flex;gap:14px;padding:12px;align-items:flex-start;flex-wrap:wrap}
 #f{flex:0 1 300px;background:#fff;padding:12px;border-radius:8px;font-size:13px;position:sticky;top:12px;max-height:96vh;overflow:auto}
 #f h4{margin:10px 0 4px;color:#1f3b6e}label{display:block;margin-top:5px}input{width:100%;padding:6px;font:inherit;font-size:15px;border:1px solid #aab;border-radius:4px}
+.up{border:1px dashed #9ab;border-radius:6px;padding:7px;margin-top:6px}.up input{font-size:12px;padding:4px;margin-top:4px}.pv{height:70px;margin-top:5px;background:#f4f6f9 center/contain no-repeat;border-radius:4px;font-size:11px;color:#778;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}.pv.has{color:transparent}.x{margin-top:4px;font:inherit;font-size:12px;padding:3px 8px;border:1px solid #aab;background:#fff;border-radius:4px;cursor:pointer}.drop{outline:3px solid #1f3b6e}
 .btn{margin:10px 6px 0 0;padding:9px 12px;font:inherit;border:0;border-radius:5px;background:#1f3b6e;color:#fff;cursor:pointer}.btn.g{background:#666}
 #pg{width:210mm;min-height:297mm;background:#fff;padding:9mm 9mm 6mm;font-size:12.5px}
 .frame{border:1.5px solid #1f3b6e;border-radius:12px;padding:6mm 7mm;min-height:281mm;display:flex;flex-direction:column}
@@ -53,9 +54,11 @@ body{margin:0;font-family:'Noto Sans Devanagari','Noto Sans',Arial,sans-serif;ba
 <label>अदा न करने पर कारावास<input id="jail" data-k value="1 दिन"></label>
 <label>Status<input id="stat" data-k value="Pending"></label>
 <label>आदेश दिनांक<input id="odate" type="date"></label>
-<p style="color:#555">QR boxes par click karke portal wali QR image laga sakte hain (optional).</p>
+<h4>QR Code upload</h4>
+<div class="up"><b>Payment QR (CIS se)</b><input type="file" accept="image/*" data-up="q2"><div class="pv" id="pv_q2">Image chunein, ya yahan Ctrl+V se paste karein</div><button type="button" class="x" data-rm="q2">Hatayein</button></div>
+<div class="up"><b>CNR QR (optional)</b><input type="file" accept="image/*" data-up="q1"><div class="pv" id="pv_q1">Image chunein</div><button type="button" class="x" data-rm="q1">Hatayein</button></div>
 <button class="btn">Print (Enter)</button><button type="button" class="btn g" id="nx">अगला चालान</button>
-<input type="file" id="fi" accept="image/*" hidden>
+
 </form>
 
 <div id="pg"><div class="frame">
@@ -106,8 +109,14 @@ function val(k){
 function show(){document.querySelectorAll('[data-v]').forEach(s=>{s.textContent=val(s.dataset.v)});$('adr').textContent=$('addr').value.trim()?', '+$('addr').value.trim():''}
 $('f').oninput=e=>{if(e.target.hasAttribute('data-k'))S('co_'+e.target.id,e.target.value);show()};
 $('f').onsubmit=e=>{e.preventDefault();show();window.print()};
-let tgt=null;document.querySelectorAll('.qr').forEach(q=>q.onclick=()=>{tgt=q;$('fi').value='';$('fi').click()});
-$('fi').onchange=()=>{const f=$('fi').files[0];if(!f||!tgt)return;const r=new FileReader();r.onload=()=>{tgt.style.backgroundImage='url("'+r.result+'")';tgt.classList.add('has')};r.readAsDataURL(f)};
-$('nx').onclick=()=>{['veh','name','cdate','amt','sec','challan','cno','cnr','addr','ph','oid','rem'].forEach(i=>$(i).value='');document.querySelectorAll('.qr').forEach(q=>{q.style.backgroundImage='';q.classList.remove('has')});show();$('veh').focus()};
+const set=(id,url)=>{const box=document.querySelector('[data-q="'+id+'"]'),pv=$('pv_'+id);[box,pv].forEach(el=>{el.style.backgroundImage=url?'url("'+url+'")':'';el.classList.toggle('has',!!url)})};
+const load=(id,f)=>{if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>set(id,r.result);r.readAsDataURL(f)};
+document.querySelectorAll('[data-up]').forEach(i=>i.onchange=()=>load(i.dataset.up,i.files[0]));
+document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{set(b.dataset.rm,'');document.querySelector('[data-up="'+b.dataset.rm+'"]').value=''});
+document.querySelectorAll('.qr').forEach(q=>{const id=q.dataset.q;q.onclick=()=>document.querySelector('[data-up="'+id+'"]').click();
+ q.ondragover=e=>{e.preventDefault();q.classList.add('drop')};q.ondragleave=()=>q.classList.remove('drop');
+ q.ondrop=e=>{e.preventDefault();q.classList.remove('drop');load(id,e.dataTransfer.files[0])}});
+document.addEventListener('paste',e=>{const it=[...e.clipboardData.items].find(x=>x.type.startsWith('image/'));if(it){e.preventDefault();load('q2',it.getAsFile())}});
+$('nx').onclick=()=>{['veh','name','cdate','amt','sec','challan','cno','cnr','addr','ph','oid','rem'].forEach(i=>$(i).value='');set('q1','');set('q2','');document.querySelectorAll('[data-up]').forEach(i=>i.value='');show();$('veh').focus()};
 show();$('veh').focus();
 }</script></body></html>
